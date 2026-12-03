@@ -12,7 +12,7 @@ Created by AJ Ansari, Microsoft MVP ([onlycopilotfans.com](https://onlycopilotfa
 
 ## Features
 
-- **Event table** listing the date, name, type (Conference or Regional), location and a "Speak →" link where a call for speakers is open.
+- **Event table** listing the date, name, type (Conference or Regional), location and a "Speak →" link where a call for speakers is open, and the call's deadline with the days left (or "Closed").
 - **Linked filters** for continent, country, city, month and type. Each dropdown only offers values that still match the other filters, and a **Reset filters** button clears them all.
 - **World map** with one pin per city. Teal pins mark cities with at least one conference and rose pins mark cities with regional events only. Clicking a pin lists that city's events.
 - **Auto-zoom**: the map shows the whole world by default and zooms to the remaining pins as filters narrow the list.
@@ -59,6 +59,7 @@ Each event is one object in the `EVENTS` array. Keep the array in date order, be
 | `cont` | Yes | Continent used by the Continent filter. |
 | `url` | No | Event website. Without it, the name is shown as plain text. |
 | `cfs` | No | Call-for-speakers link, shown as "Speak →". |
+| `cfsEnd` | No | Call-for-speakers deadline as `"YYYY-MM-DD"`, shown in the CfS deadline column with the days left, or as Closed once it has passed. Needs `cfs`. |
 | `tag` | No | Short subtitle under the event name, such as the venue. |
 
 Events without confirmed details use `"TBA"` for `d`, `m`, `city`, `country` and `cont`. They appear in the table but not on the map.

@@ -25,7 +25,7 @@ The decision maker is the repository owner, **@ajansari**.
    - the 2027 dates (exact dates, else the month, else TBA)
    - the city, venue and country
    - the official website URL
-   - the call-for-speakers URL, if one exists
+   - the call-for-speakers URL, if one exists, and its closing date (deadline) as stated on that page
    - whether it is a Conference or a Regional event
 4. Edit `index.html`:
    - insert each event at the correct place in `EVENTS` for its date
@@ -42,7 +42,7 @@ Write the pull request description in this shape. Keep it in this shape when you
 - First line: `Closes #<issue number>`
 - A line with exactly one of: `STATUS: ADDED`, `STATUS: UPDATED`, `STATUS: NO_CHANGE` or `STATUS: NEEDS_INFO`
 - What you added or changed, with the exact entry line(s)
-- For each fact (date, location, website, call for speakers, type), the source URL you confirmed it on, or "not found" / "not announced"
+- For each fact (date, location, website, call for speakers, CfS deadline, type), the source URL you confirmed it on, or "not found" / "not announced"
 - How you resolved any conflicts in the thread, and which decision-maker comment you followed
 - The validator's output
 

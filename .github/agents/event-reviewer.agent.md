@@ -23,7 +23,7 @@ Review the change independently:
 ## What to check
 
 1. **Scope:** does the change do what the issue asked, as decided by the decision maker, and nothing else? It must only touch event data (`EVENTS` and, if needed, `COORDS`) in `index.html`. No value may carry markup, scripts or odd characters.
-2. **Facts:** open the official sources and confirm each new or changed event's dates, city, venue, country, website URL and call-for-speakers URL. If you have no web tool, fetch pages from the shell, for example `curl -sL --max-time 20 "<url>"`. Flag anything you can't confirm, anything that contradicts the source, and any guessed or invented value.
+2. **Facts:** open the official sources and confirm each new or changed event's dates, city, venue, country, website URL, call-for-speakers URL and call-for-speakers deadline (`cfsEnd`). If you have no web tool, fetch pages from the shell, for example `curl -sL --max-time 20 "<url>"`. Flag anything you can't confirm, anything that contradicts the source, and any guessed or invented value.
 3. **Format:** check the date format (en dash, month abbreviation, `m` is the start month), the `loc` style (state/province code for US and Canada), country and continent naming consistent with existing entries, and the field order and style.
 4. **Placement:** is each event in the correct date position, and are new cities in `COORDS` with plausible coordinates?
 5. **Type:** is Conference vs Regional consistent with the rules and with how similar events are classified?

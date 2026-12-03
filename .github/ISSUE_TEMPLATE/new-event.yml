@@ -35,6 +35,11 @@ body:
     attributes:
       label: Call for speakers link (if any)
       placeholder: https://sessionize.com/...
+  - type: input
+    id: cfs-deadline
+    attributes:
+      label: Call for speakers deadline (if known)
+      placeholder: e.g. December 15, 2026
   - type: textarea
     id: notes
     attributes:

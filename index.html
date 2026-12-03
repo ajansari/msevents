@@ -84,7 +84,7 @@
 
   .card{background:#fff;border-radius:22px;padding:14px;
         box-shadow:0 18px 50px -24px rgba(15,23,42,.28),0 0 0 1px rgba(15,23,42,.04)}
-  .head,.row{display:grid;grid-template-columns:118px 1fr 116px 196px 96px 142px;gap:14px;align-items:center}
+  .head,.row{display:grid;grid-template-columns:110px 1fr 112px 176px 90px 104px 142px;gap:14px;align-items:center}
   .head{padding:12px 20px 14px;font-size:11px;font-weight:700;letter-spacing:.12em;
         text-transform:uppercase;color:var(--muted)}
   .row{padding:15px 20px;border-radius:16px;transition:background .15s ease,transform .15s ease}
@@ -105,6 +105,13 @@
        border-radius:999px;text-decoration:none;white-space:nowrap}
   .cfs:hover{background:#FDE68A}
   .tba{color:#94A3B8;font-weight:600}
+  .due{font-size:13px;font-weight:600;color:var(--ink);font-variant-numeric:tabular-nums;line-height:1.3}
+  .due small{display:block;font-size:11px;font-weight:700;color:var(--muted)}
+  .due.soon small{color:var(--amber)}
+  .due.closed{color:#94A3B8;font-weight:500}
+  .due.closed span.when{text-decoration:line-through}
+  .due.unknown{color:#94A3B8;font-size:12px;font-weight:500}
+  .due .lbl{display:none}
 
   /* My calendar: the panel, and the Going / Maybe buttons on each row */
   .mine{background:#fff;border:1px solid #DDD6FE;border-radius:22px;margin:0 0 26px;
@@ -218,6 +225,9 @@
   @media(max-width:900px){
     .head{display:none}
     .row{grid-template-columns:1fr;gap:6px}
+    .due:empty{display:none}
+    .due .lbl{display:inline}
+    .due small{display:inline;margin-left:6px}
     select{min-width:132px}
     h1{font-size:32px}
     #map{height:260px}
@@ -310,7 +320,7 @@
   <div class="count" id="count"></div>
 
   <div class="card">
-    <div class="head"><div>Date</div><div>Event</div><div>Type</div><div>City</div><div>Speakers</div><div>My plan</div></div>
+    <div class="head"><div>Date</div><div>Event</div><div>Type</div><div>City</div><div>Speakers</div><div>CfS deadline</div><div>My plan</div></div>
     <div id="rows"></div>
   </div>
 
@@ -334,43 +344,43 @@ const REGIONALS = "https://dynamicscon.com/regionals/";
 const DFP_SPEAK = "https://www.directionsforpartners.com/conferences-and-events/become-a-speaker";
 
 const EVENTS = [
- {d:"Feb 9",  m:"February", n:"Community Summit Roadshow – Dallas",     t:"Regional",  city:"Dallas",    loc:"Irving (Dallas), TX", country:"USA", cont:"North America", url:ROADSHOW},
- {d:"Feb 11", m:"February", n:"Community Summit Roadshow – Charlotte",  t:"Regional",  city:"Charlotte", loc:"Charlotte, NC",       country:"USA", cont:"North America", url:ROADSHOW},
- {d:"Feb 11", m:"February", n:"DynamicsCon Regional: Europe",           t:"Regional",  city:"Copenhagen",loc:"Copenhagen",          country:"Denmark", cont:"Europe", url:REGIONALS, cfs:"https://sessionize.com/dynamicscon-regional-europe-2027"},
- {d:"Feb 23", m:"February", n:"Community Summit Roadshow – Atlanta",    t:"Regional",  city:"Atlanta",   loc:"Atlanta, GA",         country:"USA", cont:"North America", url:ROADSHOW},
- {d:"Feb 25", m:"February", n:"Community Summit Roadshow – Tampa",      t:"Regional",  city:"Tampa",     loc:"Tampa, FL",           country:"USA", cont:"North America", url:ROADSHOW},
- {d:"Mar 8–12", m:"March",  n:"FABCON & SQLCON", tag:"Microsoft Fabric + SQL Community Conference · Georgia World Congress Center", t:"Conference", city:"Atlanta", loc:"Atlanta, GA", country:"USA", cont:"North America", url:"https://fabriccon.com/", cfs:"https://sessionize.com/fabcon-2027-sqlcon-2027-sessions/"},
+ {d:"Feb 9",  m:"February", n:"Community Summit Roadshow – Dallas",     t:"Regional",  city:"Dallas",    loc:"Irving (Dallas), TX", country:"USA", cont:"North America", url:ROADSHOW, cfs:"https://sessionize.com/summit-na-roadshow-dallas-tx-2027", cfsEnd:"2027-01-19"},
+ {d:"Feb 11", m:"February", n:"Community Summit Roadshow – Charlotte",  t:"Regional",  city:"Charlotte", loc:"Charlotte, NC",       country:"USA", cont:"North America", url:ROADSHOW, cfs:"https://sessionize.com/summit-na-roadshow-charlotte-nc", cfsEnd:"2027-01-21"},
+ {d:"Feb 11", m:"February", n:"DynamicsCon Regional: Europe",           t:"Regional",  city:"Copenhagen",loc:"Copenhagen",          country:"Denmark", cont:"Europe", url:REGIONALS, cfs:"https://sessionize.com/dynamicscon-regional-europe-2027", cfsEnd:"2026-12-03"},
+ {d:"Feb 23", m:"February", n:"Community Summit Roadshow – Atlanta",    t:"Regional",  city:"Atlanta",   loc:"Atlanta, GA",         country:"USA", cont:"North America", url:ROADSHOW, cfs:"https://sessionize.com/summit-na-roadshow-atlanta-2027", cfsEnd:"2027-02-13"},
+ {d:"Feb 25", m:"February", n:"Community Summit Roadshow – Tampa",      t:"Regional",  city:"Tampa",     loc:"Tampa, FL",           country:"USA", cont:"North America", url:ROADSHOW, cfs:"https://sessionize.com/summit-na-roadshow-tampa-2027", cfsEnd:"2027-02-11"},
+ {d:"Mar 8–12", m:"March",  n:"FABCON & SQLCON", tag:"Microsoft Fabric + SQL Community Conference · Georgia World Congress Center", t:"Conference", city:"Atlanta", loc:"Atlanta, GA", country:"USA", cont:"North America", url:"https://fabriccon.com/", cfs:"https://sessionize.com/fabcon-2027-sqlcon-2027-sessions/", cfsEnd:"2026-11-22"},
  {d:"Mar 9",  m:"March",    n:"Community Summit Roadshow – Detroit",    t:"Regional",  city:"Detroit",   loc:"Detroit, MI",         country:"USA", cont:"North America", url:ROADSHOW},
  {d:"Mar 11", m:"March",    n:"Community Summit Roadshow – Houston",    t:"Regional",  city:"Houston",   loc:"Houston, TX",         country:"USA", cont:"North America", url:ROADSHOW},
  {d:"Mar 16–18", m:"March", n:"Microsoft MVP Summit", tag:"MVPs & RDs only · Redmond campus + online", t:"Conference", city:"Redmond", loc:"Redmond, WA", country:"USA", cont:"North America", url:"https://summit.microsoft.com/"},
- {d:"Mar 30 – Apr 1", m:"March", n:"AI Summit NA 2027",                 t:"Conference",city:"San Diego", loc:"San Diego (Chula Vista), CA", country:"USA", cont:"North America", url:"https://copilot.summitna.com/", cfs:"https://sessionize.com/ai-summitna-2027"},
- {d:"March",  m:"March",    n:"DynamicsCon Regional: West Canada",      t:"Regional",  city:"Vancouver", loc:"Vancouver, BC",       country:"Canada", cont:"North America", url:REGIONALS},
- {d:"Apr 6–9", m:"April",   n:"FabCon & SQLCon APAC", tag:"Microsoft Fabric + SQL Community Conference · ICC Sydney", t:"Conference", city:"Sydney", loc:"Sydney", country:"Australia", cont:"Oceania", url:"https://apac.fabriccon.com/"},
+ {d:"Mar 30 – Apr 1", m:"March", n:"AI Summit NA 2027",                 t:"Conference",city:"San Diego", loc:"San Diego (Chula Vista), CA", country:"USA", cont:"North America", url:"https://copilot.summitna.com/", cfs:"https://sessionize.com/ai-summitna-2027", cfsEnd:"2026-12-04"},
+ {d:"March",  m:"March",    n:"DynamicsCon Regional: West Canada",      t:"Regional",  city:"Vancouver", loc:"Vancouver, BC",       country:"Canada", cont:"North America", url:REGIONALS, cfs:"https://sessionize.com/dynamicscon-regional-west-canada-2027", cfsEnd:"2026-12-31"},
+ {d:"Apr 6–9", m:"April",   n:"FabCon & SQLCon APAC", tag:"Microsoft Fabric + SQL Community Conference · ICC Sydney", t:"Conference", city:"Sydney", loc:"Sydney", country:"Australia", cont:"Oceania", url:"https://fabricsqlconf.com/", cfs:"https://sessionize.com/apac-microsoft-fabric-sql-conf", cfsEnd:"2026-12-02"},
  {d:"Apr 8",  m:"April",    n:"Community Summit Roadshow – Columbus",   t:"Regional",  city:"Columbus",  loc:"Columbus, OH",        country:"USA", cont:"North America", url:ROADSHOW},
  {d:"Apr 13", m:"April",    n:"Community Summit Roadshow – Montreal",   t:"Regional",  city:"Montreal",  loc:"Montreal, QC",        country:"Canada", cont:"North America", url:ROADSHOW},
  {d:"Apr 15", m:"April",    n:"Community Summit Roadshow – Toronto",    t:"Regional",  city:"Toronto",   loc:"Toronto, ON",         country:"Canada", cont:"North America", url:ROADSHOW},
- {d:"Apr 18–20", m:"April", n:"Directions North America 2027",          t:"Conference",city:"New Orleans", loc:"New Orleans, LA",   country:"USA", cont:"North America", url:"https://directionsna.com/", cfs:"https://sessionize.com/directions-north-america-2027/"},
- {d:"Apr 21–23", m:"April", n:"ColorCloud Hamburg 2027",                t:"Conference",city:"Hamburg",   loc:"Hamburg",             country:"Germany", cont:"Europe", url:"https://color.cloud/", cfs:"https://sessionize.com/colorcloud-hamburg-2027/"},
- {d:"Apr 26–27", m:"April", n:"Days of Knowledge Central 2027",         t:"Regional",  city:"Darmstadt", loc:"Darmstadt",           country:"Germany", cont:"Europe", url:"https://www.directionsforpartners.com/dokce2027", cfs:DFP_SPEAK},
- {d:"May 4–6", m:"May",     n:"Microsoft 365 Community Conference",     t:"Conference",city:"Las Vegas", loc:"Las Vegas, NV",       country:"USA", cont:"North America", url:"https://m365conf.com/"},
+ {d:"Apr 18–20", m:"April", n:"Directions North America 2027",          t:"Conference",city:"New Orleans", loc:"New Orleans, LA",   country:"USA", cont:"North America", url:"https://directionsna.com/", cfs:"https://sessionize.com/directions-north-america-2027/", cfsEnd:"2027-01-01"},
+ {d:"Apr 21–23", m:"April", n:"ColorCloud Hamburg 2027",                t:"Conference",city:"Hamburg",   loc:"Hamburg",             country:"Germany", cont:"Europe", url:"https://color.cloud/", cfs:"https://sessionize.com/colorcloud-hamburg-2027/", cfsEnd:"2026-11-30"},
+ {d:"Apr 26–27", m:"April", n:"Days of Knowledge Central 2027",         t:"Regional",  city:"Darmstadt", loc:"Darmstadt",           country:"Germany", cont:"Europe", url:"https://www.directionsforpartners.com/dokce2027", cfs:DFP_SPEAK, cfsEnd:"2027-03-12"},
+ {d:"May 4–6", m:"May",     n:"Microsoft 365 Community Conference",     t:"Conference",city:"Las Vegas", loc:"Las Vegas, NV",       country:"USA", cont:"North America", url:"https://m365conf.com/", cfs:"https://sessionize.com/2027-microsoft-365-community-conference", cfsEnd:"2026-10-12"},
  {d:"May 4–6", m:"May",     n:"Community Summit Roadshow – Chicago",    t:"Regional",  city:"Chicago",   loc:"Chicago, IL",         country:"USA", cont:"North America", url:ROADSHOW},
- {d:"May 5–7", m:"May",     n:"European MCT Summit Dublin 2027",        tag:"Nexus Human", t:"Conference",city:"Dublin",    loc:"Dublin",              country:"Ireland", cont:"Europe", url:"https://mctsummit.ie/", cfs:"https://e.runevents.net/mct-summit-emea-2027/speakers"},
- {d:"May 17–20", m:"May",   n:"DynamicsCon 2027",                       t:"Conference",city:"Las Vegas", loc:"Las Vegas, NV",       country:"USA", cont:"North America", url:"https://dynamicscon.com/", cfs:"https://sessionize.com/dynamicscon-2027"},
- {d:"May 24–26", m:"May",   n:"DynamicsMinds 2027",                     t:"Conference",city:"Portorož",  loc:"Portorož",            country:"Slovenia", cont:"Europe", url:"https://dynamicsminds.com/", cfs:"https://dynamicsminds.com/become-a-speaker/"},
- {d:"May 31 – Jun 2", m:"May", n:"ECS — European Collaboration Summit", tag:"In partnership with Microsoft · Congress Center Düsseldorf", t:"Conference", city:"Düsseldorf", loc:"Düsseldorf", country:"Germany", cont:"Europe", url:"https://ecs.events/"},
- {d:"Jun 2–4",  m:"June",   n:"Directions ASIA 2027",                   t:"Conference",city:"Kuala Lumpur", loc:"Kuala Lumpur",     country:"Malaysia", cont:"Asia", url:"https://www.directionsforpartners.com/asia2027", cfs:DFP_SPEAK},
- {d:"Jun 11–12",m:"June",   n:"Days of Knowledge Nordic 2027",          t:"Regional",  city:"Odense",    loc:"Odense",              country:"Denmark", cont:"Europe", url:"https://www.directionsforpartners.com/dokno2027", cfs:DFP_SPEAK},
- {d:"Jun 14–17",m:"June",   n:"European Power Platform Conference 2027",t:"Conference",city:"Dublin",    loc:"Dublin",              country:"Ireland", cont:"Europe", url:"https://espc.tech/conference/eppc-2027/", cfs:"https://sessionize.com/eppc27/"},
+ {d:"May 5–7", m:"May",     n:"European MCT Summit Dublin 2027",        tag:"Nexus Human", t:"Conference",city:"Dublin",    loc:"Dublin",              country:"Ireland", cont:"Europe", url:"https://mctsummit.ie/", cfs:"https://mctsummit.ie/Speakers"},
+ {d:"May 17–20", m:"May",   n:"DynamicsCon 2027",                       t:"Conference",city:"Las Vegas", loc:"Las Vegas, NV",       country:"USA", cont:"North America", url:"https://dynamicscon.com/", cfs:"https://sessionize.com/dynamicscon-2027", cfsEnd:"2027-01-07"},
+ {d:"May 24–26", m:"May",   n:"DynamicsMinds 2027",                     t:"Conference",city:"Portorož",  loc:"Portorož",            country:"Slovenia", cont:"Europe", url:"https://dynamicsminds.com/", cfs:"https://dynamicsminds.com/become-a-speaker/", cfsEnd:"2027-01-15"},
+ {d:"May 31 – Jun 2", m:"May", n:"ECS — European Collaboration Summit", tag:"In partnership with Microsoft · Congress Center Düsseldorf", t:"Conference", city:"Düsseldorf", loc:"Düsseldorf", country:"Germany", cont:"Europe", url:"https://ecs.events/", cfs:"https://ecs.events/en/call-for-content"},
+ {d:"Jun 2–4",  m:"June",   n:"Directions ASIA 2027",                   t:"Conference",city:"Kuala Lumpur", loc:"Kuala Lumpur",     country:"Malaysia", cont:"Asia", url:"https://www.directionsforpartners.com/asia2027", cfs:"https://sessionize.com/directions-asia-2027/", cfsEnd:"2027-04-19"},
+ {d:"Jun 11–12",m:"June",   n:"Days of Knowledge Nordic 2027",          t:"Regional",  city:"Odense",    loc:"Odense",              country:"Denmark", cont:"Europe", url:"https://www.directionsforpartners.com/dokno2027", cfs:"https://sessionize.com/days-of-knowledge-nordic-2027/", cfsEnd:"2027-04-27"},
+ {d:"Jun 14–17",m:"June",   n:"European Power Platform Conference 2027",t:"Conference",city:"Dublin",    loc:"Dublin",              country:"Ireland", cont:"Europe", url:"https://espc.tech/conference/eppc-2027/", cfs:"https://sessionize.com/eppc27/", cfsEnd:"2027-01-13"},
  {d:"Jun 15",   m:"June",   n:"Community Summit Roadshow – Boston",     t:"Regional",  city:"Boston",    loc:"Boston, MA",          country:"USA", cont:"North America", url:ROADSHOW},
- {d:"Jun 17–18",m:"June",   n:"BC TechDays 2027",                       t:"Conference",city:"Antwerp",   loc:"Antwerp",             country:"Belgium", cont:"Europe", url:"https://bctechdays.com/"},
+ {d:"Jun 17–18",m:"June",   n:"BC TechDays 2027",                       t:"Conference",city:"Antwerp",   loc:"Antwerp",             country:"Belgium", cont:"Europe", url:"https://bctechdays.com/", cfs:"https://sessionize.com/bctechdays2027", cfsEnd:"2027-04-05"},
  {d:"Jun 17",   m:"June",   n:"Community Summit Roadshow – Philadelphia",t:"Regional", city:"Philadelphia", loc:"Philadelphia, PA", country:"USA", cont:"North America", url:ROADSHOW},
  {d:"Jul 20",   m:"July",   n:"Community Summit Roadshow – Vancouver",  t:"Regional",  city:"Vancouver", loc:"Vancouver, BC",       country:"Canada", cont:"North America", url:ROADSHOW},
  {d:"Jul 22",   m:"July",   n:"Community Summit Roadshow – Minneapolis",t:"Regional",  city:"Minneapolis", loc:"Minneapolis, MN",   country:"USA", cont:"North America", url:ROADSHOW},
- {d:"July",     m:"July",   n:"DynamicsCon Regional: LATAM",            t:"Regional",  city:"San Salvador", loc:"San Salvador",     country:"El Salvador", cont:"North America", url:REGIONALS},
+ {d:"July",     m:"July",   n:"DynamicsCon Regional: LATAM",            t:"Regional",  city:"San Salvador", loc:"San Salvador",     country:"El Salvador", cont:"North America", url:REGIONALS, cfs:"https://sessionize.com/dynamicscon-regional-latam-2027", cfsEnd:"2027-03-19"},
  {d:"Aug 3–4",  m:"August", n:"Business Solutions Partner Executive Summit", tag:"Co-created with Microsoft · Hyatt Regency Lake Washington", t:"Conference", city:"Renton", loc:"Renton, WA", country:"USA", cont:"North America", url:"https://bizapps.summitna.com/"},
  {d:"Aug 24",   m:"August", n:"Community Summit Roadshow – Miami",      t:"Regional",  city:"Miami",     loc:"Miami, FL",           country:"USA", cont:"North America", url:ROADSHOW},
  {d:"Aug 26",   m:"August", n:"Community Summit Roadshow – Washington, DC", t:"Regional", city:"Washington, DC", loc:"Washington, DC", country:"USA", cont:"North America", url:ROADSHOW},
- {d:"Aug 31 – Sep 1", m:"August", n:"DynamicsCon Regional: Midwest USA",t:"Regional",  city:"Columbus",  loc:"Columbus, OH",        country:"USA", cont:"North America", url:REGIONALS, cfs:"https://sessionize.com/dynamicscon-regional-midwest-USA"},
+ {d:"Aug 31 – Sep 1", m:"August", n:"DynamicsCon Regional: Midwest USA",t:"Regional",  city:"Columbus",  loc:"Columbus, OH",        country:"USA", cont:"North America", url:REGIONALS, cfs:"https://sessionize.com/dynamicscon-regional-midwest-USA", cfsEnd:"2027-05-31"},
  {d:"August",   m:"August", n:"DynamicsCon Regional: South USA",        t:"Regional",  city:"Atlanta",   loc:"Atlanta, GA",         country:"USA", cont:"North America", url:REGIONALS},
  {d:"September",m:"September", n:"DynamicsCon Regional: East Canada",   t:"Regional",  city:"Toronto",   loc:"Toronto, ON",         country:"Canada", cont:"North America", url:REGIONALS},
  {d:"September",m:"September", n:"Days of Knowledge AU",                t:"Regional",  city:"Sydney",    loc:"Sydney",              country:"Australia", cont:"Oceania"},
@@ -405,6 +415,19 @@ const el = id => document.getElementById(id);
 // Event data is inserted into HTML, so escape it; links must be http(s).
 const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const href = u => /^https?:\/\//i.test(u) ? esc(u) : "#";
+// Call-for-speakers deadline: cfsEnd is "YYYY-MM-DD", the last day submissions are accepted.
+const dueDate = ev => { const x = /^(\d{4})-(\d{2})-(\d{2})$/.exec(ev.cfsEnd || ""); return x ? new Date(+x[1], x[2] - 1, +x[3]) : null; };
+const dueText = dt => dt.toLocaleDateString("en-US", {month:"short", day:"numeric", year:"numeric"});
+function dueCell(ev){
+  const dt = dueDate(ev), lbl = `<span class="lbl">CfS deadline: </span>`;
+  if (!ev.cfs) return `<div class="due"></div>`;
+  if (!dt) return `<div class="due unknown">${lbl}Not announced</div>`;
+  const today = new Date(); today.setHours(0, 0, 0, 0);
+  const left = Math.round((dt - today) / 864e5);
+  if (left < 0) return `<div class="due closed">${lbl}<span class="when">${dueText(dt)}</span><small>Closed</small></div>`;
+  const note = left === 0 ? "Closes today" : left === 1 ? "1 day left" : `${left} days left`;
+  return `<div class="due${left <= 14 ? " soon" : ""}">${lbl}<span class="when">${dueText(dt)}</span><small>${note}</small></div>`;
+}
 
 // "My calendar": the visitor's name, picks and export options, remembered in this browser only.
 const SITE = "https://ajansari.github.io/msevents";
@@ -543,6 +566,7 @@ function render(){
       <div><span class="chip ${ev.t === "Conference" ? "conference" : "regional"}">${esc(ev.t)}</span></div>
       <div class="city${ev.city === "TBA" ? " tba" : ""}">${esc(ev.loc)}</div>
       <div>${ev.cfs ? `<a class="cfs" href="${href(ev.cfs)}" target="_blank" rel="noopener">Speak →</a>` : ""}</div>
+      ${dueCell(ev)}
       <div class="pick" data-k="${esc(k)}">${["going", "maybe"].map(v =>
         `<button type="button" class="pk ${v}${p === v ? " on" : ""}" data-v="${v}" aria-pressed="${p === v}" aria-label="${v === "going" ? "Going to" : "Maybe going to"} ${esc(ev.n)}">${v === "going" ? "Going" : "Maybe"}</button>`).join("")}</div>
     </div>`; }).join("")
@@ -666,7 +690,7 @@ function docTable(list, withPlan){
       <td class="mc-date">${esc(ev.d)}</td>
       <td class="mc-name">${ev.url ? `<a href="${href(ev.url)}">${esc(ev.n)}</a>` : esc(ev.n)}${
         ev.tag ? `<span class="mc-tag">${esc(ev.tag)}</span>` : ""}${
-        ev.cfs ? `<a class="mc-cfs" href="${href(ev.cfs)}">Call for speakers →</a>` : ""}</td>
+        ev.cfs ? `<a class="mc-cfs" href="${href(ev.cfs)}">Call for speakers${dueDate(ev) ? ` · deadline ${dueText(dueDate(ev))}` : ""} →</a>` : ""}</td>
       <td><span class="mc-chip ${ev.t === "Conference" ? "conference" : "regional"}">${esc(ev.t)}</span></td>
       <td>${esc(ev.loc)}${ev.country !== "TBA" ? `<span class="mc-tag">${esc(ev.country)}</span>` : ""}</td>
       ${withPlan ? `<td><span class="mc-chip ${p}">${p === "going" ? "Going" : "Maybe"}</span></td>` : ""}
