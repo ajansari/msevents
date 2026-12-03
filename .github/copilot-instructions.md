@@ -10,7 +10,7 @@ All event data is in the `<script>` block at the bottom of `index.html`, between
 - `COORDS` maps each city name to `[latitude, longitude]` in decimal degrees (2 decimal places). Every non-TBA city used by an event must have an entry here, or it gets no map pin.
 - `ROADSHOW`, `REGIONALS` and `DFP_SPEAK` are shared URLs reused by several events. Reuse them when an event belongs to that series.
 
-Match the existing code style exactly: one event per line, the same key order (`d, m, n, tag, t, city, loc, country, cont, url, cfs`), double quotes, and the column alignment used by neighbouring lines where practical.
+Match the existing code style exactly: one event per line, the same key order (`d, m, n, tag, t, city, loc, country, cont, url, cfs, cfsEnd`), double quotes, and the column alignment used by neighbouring lines where practical.
 
 ## Event fields
 
@@ -27,6 +27,7 @@ Match the existing code style exactly: one event per line, the same key order (`
 | `cont` | Yes | One of `North America`, `South America`, `Europe`, `Asia`, `Africa`, `Oceania`, `Middle East`, or `TBA`. Central America and the Caribbean count as `North America`, as in the existing data. |
 | `url` | No | Official event website (https). Omit the field if there is no official site. |
 | `cfs` | No | Official call-for-speakers / call-for-papers page (often Sessionize). Omit when there isn't one or it is not open/announced. |
+| `cfsEnd` | No | Last day the call for speakers accepts submissions, written `YYYY-MM-DD` (e.g. `"2026-12-15"`), as stated on the `cfs` page (Sessionize shows it as "Call closes at …") or the organiser's site. Use the date in the organiser's own time zone; ignore the time of day. Only with `cfs`. Omit when no deadline is stated. Keep it after the call closes: the site then shows it as closed. |
 
 When the location is unknown, set `city`, `country` and `cont` to `"TBA"` and `loc` to `"To be announced"`.
 
@@ -64,6 +65,7 @@ The page builds HTML from these values, so the validator rejects:
 
 - any field containing `<`, `>`, `"`, a backtick or a control character. Write names as plain text; drop or reword characters like these.
 - a `url` or `cfs` that isn't a plain `https://` address.
+- a `cfsEnd` that isn't a real `YYYY-MM-DD` date, or a `cfsEnd` without a `cfs`.
 - anything in the data block other than plain data: no comments, function calls, template strings or single-quoted strings.
 
 An event pull request may only change the data block. Automation rejects any change elsewhere in `index.html`, or to any other file.

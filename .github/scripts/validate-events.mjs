@@ -47,7 +47,7 @@ if (baseFile) {
 // Checking this before evaluating it means nothing in it can run code.
 {
   const code = html.slice(start, end).replace(/"(?:[^"\\\n]|\\.)*"/g, '""');
-  const NAMES = new Set(["const", "true", "false", "d", "m", "n", "t", "city", "loc", "country", "cont", "url", "cfs", "tag"]);
+  const NAMES = new Set(["const", "true", "false", "d", "m", "n", "t", "city", "loc", "country", "cont", "url", "cfs", "cfsEnd", "tag"]);
   const bad = [];
   if (/[()`'\\$]|\/\*|\/\//.test(code)) bad.push("only double-quoted strings and plain values are allowed (found ( ) ` ' \\ $ or a comment)");
   for (const w of code.match(/[A-Za-z_][A-Za-z0-9_]*/g) || []) {
@@ -99,13 +99,13 @@ EVENTS.forEach((ev, i) => {
   for (const k of ["d", "m", "n", "t", "city", "loc", "country", "cont"]) {
     if (typeof ev[k] !== "string" || !ev[k].trim()) problems.push(`${at}: "${k}" is required`);
   }
-  const allowed = new Set(["d", "m", "n", "t", "city", "loc", "country", "cont", "url", "cfs", "tag"]);
+  const allowed = new Set(["d", "m", "n", "t", "city", "loc", "country", "cont", "url", "cfs", "cfsEnd", "tag"]);
   for (const k of Object.keys(ev)) if (!allowed.has(k)) problems.push(`${at}: unknown field "${k}"`);
 
   if (!TYPES.includes(ev.t)) problems.push(`${at}: t must be "Conference" or "Regional" (found "${ev.t}")`);
   if (!CONTINENTS.includes(ev.cont)) problems.push(`${at}: cont "${ev.cont}" is not one of ${CONTINENTS.join(", ")}`);
 
-  for (const k of ["d", "m", "n", "t", "city", "loc", "country", "cont", "url", "cfs", "tag"]) {
+  for (const k of ["d", "m", "n", "t", "city", "loc", "country", "cont", "url", "cfs", "cfsEnd", "tag"]) {
     if (ev[k] === undefined) continue;
     if (typeof ev[k] !== "string") { problems.push(`${at}: "${k}" must be a string`); continue; }
     if (/[<>"`\u0000-\u001f]/.test(ev[k])) problems.push(`${at}: "${k}" must not contain < > " \` or control characters`);
@@ -115,6 +115,18 @@ EVENTS.forEach((ev, i) => {
     if (ev[k] === undefined) continue;
     try { const u = new URL(ev[k]); if (u.protocol !== "https:" || /\s/.test(ev[k])) throw 0; }
     catch { problems.push(`${at}: ${k} "${ev[k]}" is not a valid https URL`); }
+  }
+
+  if (typeof ev.cfsEnd === "string") {
+    const x = ev.cfsEnd.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+    if (!x) problems.push(`${at}: cfsEnd "${ev.cfsEnd}" must be a date written YYYY-MM-DD`);
+    else {
+      const [y, mo, da] = [+x[1], +x[2], +x[3]];
+      if (y < YEAR - 2 || y > YEAR || mo < 1 || mo > 12 || da < 1 || da > new Date(y, mo, 0).getDate()) {
+        problems.push(`${at}: cfsEnd "${ev.cfsEnd}" is not a real date between ${YEAR - 2} and ${YEAR}`);
+      }
+    }
+    if (!ev.cfs) problems.push(`${at}: cfsEnd needs a cfs link`);
   }
 
   const tba = ev.city === "TBA";
